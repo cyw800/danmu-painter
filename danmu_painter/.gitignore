@@ -1,0 +1,146 @@
+# ============================================================
+# 弹幕绘画机器人 (.gitignore)
+# ============================================================
+
+# ---------- 🔴 凭据类：绝对禁止入库 ----------
+# 真实运行时配置（内含抖音登录 Cookie，等同账号密码）
+config.json
+config.local.json
+config.*.json
+!config.example.json
+
+# 环境变量文件
+.env
+.env.*
+!.env.example
+
+# 密钥 / 证书
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# ---------- 🔴 运行日志 ----------
+*.log
+logs/
+server.log
+server_restart.log
+
+# ---------- 🟡 备份与产物 ----------
+# 本地备份 zip（内含 config.json 与历史代码，且体积 300M+）
+backups/
+backup_*.zip
+*_pre_rollback_*.zip
+
+# 绘制输出产物（GCode / 预览图 / 临时文件）
+out/
+*.gcode
+*.nc
+!preview_*.html
+
+# ---------- 🟡 第三方二进制 / 构建中间物 ----------
+# potrace 可执行文件（请从官网下载：http://potrace.sourceforge.net/）
+tools/potrace/
+tools/build_v67/
+tools/*.exe
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Arduino 构建中间产物
+tools/sketch/*/build/
+*.hex
+*.elf
+*.bin
+*.map
+*.o
+*.a
+
+# ---------- 🟡 用户上传的素材（体积大且可能含私密内容）----------
+# 保留预置素材，仅排除用户自定义上传
+static/materials/custom/
+static/assets/uploads/
+static/uploads/
+
+# ---------- 🟡 Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 虚拟环境
+.venv/
+venv/
+ENV/
+env/
+.env.bak
+
+# 测试与覆盖率
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# ---------- 🟡 Node ----------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.pnpm-debug.log
+
+# ---------- 🟡 编辑器 / 系统 ----------
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 🟡 临时文件 ----------
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*.rej
+tmp/
+temp/
+scratch/
+_scratch/
+*.pid
+
+# 诊断/调试临时脚本
+diag_*.py
+test_*.py
+!tests/test_*.py
+
+# ---------- CNB / 其他平台 ----------
+.cnb/
+.cnb.yml

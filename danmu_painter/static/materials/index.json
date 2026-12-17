@@ -1,0 +1,596 @@
+{
+  "cat": {
+    "name": "猫",
+    "keywords": [
+      "猫",
+      "猫咪",
+      "小猫",
+      "cat"
+    ],
+    "category": "动物",
+    "file": "动物/cat.svg"
+  },
+  "dog": {
+    "name": "狗",
+    "keywords": [
+      "狗",
+      "小狗",
+      "旺财",
+      "dog"
+    ],
+    "category": "动物",
+    "file": "动物/dog.svg"
+  },
+  "rabbit": {
+    "name": "兔子",
+    "keywords": [
+      "兔子",
+      "兔",
+      "rabbit"
+    ],
+    "category": "动物",
+    "file": "动物/rabbit.svg"
+  },
+  "bird": {
+    "name": "小鸟",
+    "keywords": [
+      "鸟",
+      "小鸟",
+      "bird"
+    ],
+    "category": "动物",
+    "file": "动物/bird.svg"
+  },
+  "butterfly": {
+    "name": "蝴蝶",
+    "keywords": [
+      "蝴蝶",
+      "butterfly"
+    ],
+    "category": "动物",
+    "file": "动物/butterfly.svg"
+  },
+  "fish": {
+    "name": "鱼",
+    "keywords": [
+      "鱼",
+      "小鱼",
+      "fish"
+    ],
+    "category": "动物",
+    "file": "动物/fish.svg"
+  },
+  "bee": {
+    "name": "蜜蜂",
+    "keywords": [
+      "蜜蜂",
+      "小蜜蜂",
+      "bee"
+    ],
+    "category": "动物",
+    "file": "动物/bee.svg"
+  },
+  "frog": {
+    "name": "青蛙",
+    "keywords": [
+      "青蛙",
+      "frog"
+    ],
+    "category": "动物",
+    "file": "动物/frog.svg"
+  },
+  "penguin": {
+    "name": "企鹅",
+    "keywords": [
+      "企鹅",
+      "penguin"
+    ],
+    "category": "动物",
+    "file": "动物/penguin.svg"
+  },
+  "panda": {
+    "name": "熊猫",
+    "keywords": [
+      "熊猫",
+      "panda"
+    ],
+    "category": "动物",
+    "file": "动物/panda.svg"
+  },
+  "elephant": {
+    "name": "大象",
+    "keywords": [
+      "大象",
+      "elephant"
+    ],
+    "category": "动物",
+    "file": "动物/elephant.svg"
+  },
+  "giraffe": {
+    "name": "长颈鹿",
+    "keywords": [
+      "长颈鹿",
+      "giraffe"
+    ],
+    "category": "动物",
+    "file": "动物/giraffe.svg"
+  },
+  "tiger": {
+    "name": "老虎",
+    "keywords": [
+      "老虎",
+      "tiger"
+    ],
+    "category": "动物",
+    "file": "动物/tiger.svg"
+  },
+  "monkey": {
+    "name": "猴子",
+    "keywords": [
+      "猴子",
+      "monkey"
+    ],
+    "category": "动物",
+    "file": "动物/monkey.svg"
+  },
+  "dinosaur": {
+    "name": "恐龙",
+    "keywords": [
+      "恐龙",
+      "dinosaur"
+    ],
+    "category": "动物",
+    "file": "动物/dinosaur.svg"
+  },
+  "snail": {
+    "name": "蜗牛",
+    "keywords": [
+      "蜗牛",
+      "snail"
+    ],
+    "category": "动物",
+    "file": "动物/snail.svg"
+  },
+  "crab": {
+    "name": "螃蟹",
+    "keywords": [
+      "螃蟹",
+      "crab"
+    ],
+    "category": "动物",
+    "file": "动物/crab.svg"
+  },
+  "turtle": {
+    "name": "乌龟",
+    "keywords": [
+      "乌龟",
+      "turtle"
+    ],
+    "category": "动物",
+    "file": "动物/turtle.svg"
+  },
+  "flower": {
+    "name": "花",
+    "keywords": [
+      "花",
+      "花朵",
+      "向日葵",
+      "flower"
+    ],
+    "category": "自然",
+    "file": "自然/flower.svg"
+  },
+  "tree": {
+    "name": "树",
+    "keywords": [
+      "树",
+      "大树",
+      "tree"
+    ],
+    "category": "自然",
+    "file": "自然/tree.svg"
+  },
+  "sun": {
+    "name": "太阳",
+    "keywords": [
+      "太阳",
+      "sun"
+    ],
+    "category": "自然",
+    "file": "自然/sun.svg"
+  },
+  "moon": {
+    "name": "月亮",
+    "keywords": [
+      "月亮",
+      "月",
+      "moon"
+    ],
+    "category": "自然",
+    "file": "自然/moon.svg"
+  },
+  "star": {
+    "name": "星星",
+    "keywords": [
+      "星星",
+      "星",
+      "star"
+    ],
+    "category": "自然",
+    "file": "自然/star.svg"
+  },
+  "cloud": {
+    "name": "云朵",
+    "keywords": [
+      "云",
+      "云朵",
+      "cloud"
+    ],
+    "category": "自然",
+    "file": "自然/cloud.svg"
+  },
+  "rainbow": {
+    "name": "彩虹",
+    "keywords": [
+      "彩虹",
+      "rainbow"
+    ],
+    "category": "自然",
+    "file": "自然/rainbow.svg"
+  },
+  "mushroom": {
+    "name": "蘑菇",
+    "keywords": [
+      "蘑菇",
+      "mushroom"
+    ],
+    "category": "自然",
+    "file": "自然/mushroom.svg"
+  },
+  "snowman": {
+    "name": "雪人",
+    "keywords": [
+      "雪人",
+      "snowman"
+    ],
+    "category": "自然",
+    "file": "自然/snowman.svg"
+  },
+  "apple": {
+    "name": "苹果",
+    "keywords": [
+      "苹果",
+      "apple"
+    ],
+    "category": "食物",
+    "file": "食物/apple.svg"
+  },
+  "banana": {
+    "name": "香蕉",
+    "keywords": [
+      "香蕉",
+      "banana"
+    ],
+    "category": "食物",
+    "file": "食物/banana.svg"
+  },
+  "watermelon": {
+    "name": "西瓜",
+    "keywords": [
+      "西瓜",
+      "watermelon"
+    ],
+    "category": "食物",
+    "file": "食物/watermelon.svg"
+  },
+  "strawberry": {
+    "name": "草莓",
+    "keywords": [
+      "草莓",
+      "strawberry"
+    ],
+    "category": "食物",
+    "file": "食物/strawberry.svg"
+  },
+  "hamburger": {
+    "name": "汉堡",
+    "keywords": [
+      "汉堡",
+      "汉堡包",
+      "hamburger"
+    ],
+    "category": "食物",
+    "file": "食物/hamburger.svg"
+  },
+  "icecream": {
+    "name": "冰淇淋",
+    "keywords": [
+      "冰淇淋",
+      "冰激凌",
+      "icecream"
+    ],
+    "category": "食物",
+    "file": "食物/icecream.svg"
+  },
+  "cake": {
+    "name": "蛋糕",
+    "keywords": [
+      "蛋糕",
+      "cake"
+    ],
+    "category": "食物",
+    "file": "食物/cake.svg"
+  },
+  "lollipop": {
+    "name": "棒棒糖",
+    "keywords": [
+      "棒棒糖",
+      "lollipop"
+    ],
+    "category": "食物",
+    "file": "食物/lollipop.svg"
+  },
+  "car": {
+    "name": "汽车",
+    "keywords": [
+      "汽车",
+      "车",
+      "car"
+    ],
+    "category": "物品",
+    "file": "物品/car.svg"
+  },
+  "airplane": {
+    "name": "飞机",
+    "keywords": [
+      "飞机",
+      "airplane",
+      "airliner"
+    ],
+    "category": "物品",
+    "file": "物品/airplane.svg"
+  },
+  "rocket": {
+    "name": "火箭",
+    "keywords": [
+      "火箭",
+      "rocket"
+    ],
+    "category": "物品",
+    "file": "物品/rocket.svg"
+  },
+  "house": {
+    "name": "房子",
+    "keywords": [
+      "房子",
+      "小房子",
+      "house"
+    ],
+    "category": "物品",
+    "file": "物品/house.svg"
+  },
+  "umbrella": {
+    "name": "雨伞",
+    "keywords": [
+      "雨伞",
+      "伞",
+      "umbrella"
+    ],
+    "category": "物品",
+    "file": "物品/umbrella.svg"
+  },
+  "gift": {
+    "name": "礼物",
+    "keywords": [
+      "礼物",
+      "礼盒",
+      "gift"
+    ],
+    "category": "物品",
+    "file": "物品/gift.svg"
+  },
+  "balloon": {
+    "name": "气球",
+    "keywords": [
+      "气球",
+      "balloon"
+    ],
+    "category": "物品",
+    "file": "物品/balloon.svg"
+  },
+  "crown": {
+    "name": "皇冠",
+    "keywords": [
+      "皇冠",
+      "crown"
+    ],
+    "category": "物品",
+    "file": "物品/crown.svg"
+  },
+  "heart": {
+    "name": "爱心",
+    "keywords": [
+      "爱心",
+      "心",
+      "heart",
+      "爱你"
+    ],
+    "category": "图形",
+    "file": "图形/heart.svg"
+  },
+  "smile": {
+    "name": "笑脸",
+    "keywords": [
+      "笑脸",
+      "微笑",
+      "smile",
+      "开心"
+    ],
+    "category": "图形",
+    "file": "图形/smile.svg"
+  },
+  "music": {
+    "name": "音符",
+    "keywords": [
+      "音符",
+      "音乐",
+      "music"
+    ],
+    "category": "图形",
+    "file": "图形/music.svg"
+  },
+  "christmas_tree": {
+    "name": "圣诞树",
+    "keywords": [
+      "圣诞树",
+      "christmas"
+    ],
+    "category": "图形",
+    "file": "图形/christmas_tree.svg"
+  },
+  "robot": {
+    "name": "机器人",
+    "keywords": [
+      "机器人",
+      "robot"
+    ],
+    "category": "图形",
+    "file": "图形/robot.svg"
+  },
+  "diamond": {
+    "name": "钻石",
+    "keywords": [
+      "钻石",
+      "diamond"
+    ],
+    "category": "图形",
+    "file": "图形/diamond.svg"
+  },
+  "bike": {
+    "name": "自行车",
+    "keywords": [
+      "自行车",
+      "单车",
+      "bike"
+    ],
+    "category": "图形",
+    "file": "图形/bike.svg"
+  },
+  "custom_1786774850": {
+    "name": "airliner",
+    "keywords": [
+      "airliner"
+    ],
+    "category": "自定义",
+    "file": "custom\\custom_1786774850.svg"
+  },
+  "custom_1786775216": {
+    "name": "airliner",
+    "keywords": [
+      "airliner"
+    ],
+    "category": "自定义",
+    "file": "custom\\custom_1786775216.svg"
+  },
+  "关二爷": {
+    "name": "关二爷",
+    "keywords": [
+      "关二爷"
+    ],
+    "category": "自定义",
+    "file": "custom/关二爷.svg",
+    "format": "svg"
+  },
+  "测试方形": {
+    "name": "测试方形",
+    "keywords": [
+      "测试方形",
+      "测试",
+      "方形"
+    ],
+    "category": "自定义",
+    "file": "custom/测试方形.nc",
+    "format": "nc"
+  },
+  "蒙娜丽莎150线_A4": {
+    "name": "蒙娜丽莎150线_A4",
+    "keywords": [
+      "蒙娜丽莎150线_A4"
+    ],
+    "category": "自定义",
+    "file": "custom/蒙娜丽莎150线_A4.nc",
+    "format": "nc"
+  },
+  "蒙娜丽莎150线_A4_2": {
+    "name": "蒙娜丽莎150线_A4",
+    "keywords": [
+      "蒙娜丽莎150线_A4"
+    ],
+    "category": "自定义",
+    "file": "custom/蒙娜丽莎150线_A4_2.nc",
+    "format": "nc"
+  },
+  "蒙娜丽莎150线_A4_3": {
+    "name": "蒙娜丽莎150线_A4",
+    "keywords": [
+      "蒙娜丽莎150线_A4"
+    ],
+    "category": "自定义",
+    "file": "custom/蒙娜丽莎150线_A4_3.nc",
+    "format": "nc"
+  },
+  "蒙娜丽莎150线_A4_4": {
+    "name": "蒙娜丽莎150线_A4",
+    "keywords": [
+      "蒙娜丽莎150线_A4"
+    ],
+    "category": "自定义",
+    "file": "custom/蒙娜丽莎150线_A4_4.nc",
+    "format": "nc"
+  },
+  "关二爷_2": {
+    "name": "关二爷",
+    "keywords": [
+      "关二爷"
+    ],
+    "category": "自定义",
+    "file": "custom/关二爷_2.svg",
+    "format": "svg"
+  },
+  "蒙娜丽莎150线": {
+    "name": "蒙娜丽莎150线",
+    "keywords": [
+      "蒙娜丽莎150线"
+    ],
+    "category": "自定义",
+    "file": "custom/蒙娜丽莎150线.nc",
+    "format": "nc"
+  },
+  "删除测试素材": {
+    "name": "删除测试素材",
+    "keywords": [
+      "删除测试素材"
+    ],
+    "category": "自定义",
+    "file": "custom/删除测试素材.nc",
+    "format": "nc"
+  },
+  "main": {
+    "name": "main",
+    "keywords": [
+      "main"
+    ],
+    "category": "自定义",
+    "file": "custom/main.nc",
+    "format": "nc"
+  },
+  "关二爷_3": {
+    "name": "关二爷",
+    "keywords": [
+      "关二爷"
+    ],
+    "category": "自定义",
+    "file": "custom/关二爷_3.svg",
+    "format": "svg"
+  }
+}

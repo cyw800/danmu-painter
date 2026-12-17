@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>弹幕绘画机器人控制台</title>
+<style>
+:root {
+  --bg: #f5f6fa; --card: #ffffff; --line: #e3e6ee;
+  --text: #23262f; --muted: #8a90a0;
+  --blue: #3b82f6; --blue-d: #2563eb; --blue-bg: #eaf1fe;
+  --green: #16a34a; --green-bg: #e7f6ec;
+  --red: #dc2626; --red-bg: #fdecec;
+  --amber: #d97706; --amber-bg: #fdf3e3;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; overflow-anchor: none; }
+header { display:flex; align-items:center; gap:14px; padding: 14px 22px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top:0; z-index:50; }
+header h1 { font-size: 18px; font-weight: 700; }
+header .logo { font-size: 22px; }
+.badges { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.badge { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--blue-bg); color: var(--blue-d); }
+.badge.gray { background: #eef0f5; color: var(--muted); }
+.badge.green { background: var(--green-bg); color: var(--green); }
+.badge.red { background: var(--red-bg); color: var(--red); }
+.badge.amber { background: var(--amber-bg); color: var(--amber); }
+main { display: grid; grid-template-columns: 300px 1fr 360px; gap: 14px; padding: 14px 22px 30px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.card h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; display:flex; align-items:center; gap:6px; }
+.card h2 .dot { width:8px; height:8px; border-radius:50%; background: var(--blue); display:inline-block; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 7px 13px; border-radius: 8px; font-size: 13px; transition: .15s; }
+button:hover { border-color: var(--blue); color: var(--blue-d); }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button.primary:hover { background: var(--blue-d); }
+button.danger { color: var(--red); border-color: #f3c6c6; }
+button.danger:hover { background: var(--red-bg); }
+button.small { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+button.small.danger { background:#fff; color:#dc2626; border:1px solid #fca5a5; }
+button.small.danger:hover { background:#fef2f2; border-color:#dc2626; }
+.tab-bar { display:flex; gap:0; margin-bottom:6px; border-bottom:2px solid var(--line); }
+.tab-btn { flex:1; padding:5px 0; font-size:12px; border:none; background:transparent; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-2px; cursor:pointer; }
+.tab-btn.active { color:var(--blue); border-bottom-color:var(--blue); font-weight:600; }
+.tab-btn:hover { color:var(--text); }
+input[type=text], input[type=number], select { width:100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; color: var(--text); outline: none; }
+input:focus, select:focus { border-color: var(--blue); }
+.row { display:flex; gap:8px; margin-bottom: 8px; align-items:center; }
+.row label { font-size:12px; color: var(--muted); min-width: 52px; }
+.log-box { height: 300px; overflow-y: auto; background: #fafbfd; border:1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.7; }
+.log-box .t { color: var(--muted); margin-right: 6px; }
+.log-box .chat { color: var(--text); }
+.log-box .gift { color: var(--amber); font-weight: 600; }
+.log-box .sys { color: var(--blue-d); }
+.log-box .err { color: var(--red); }
+.log-box .ok { color: var(--green); }
+.log-box.live { height: 220px; background: #fff; }
+.log-box.live .chat { color: #23262f; }
+.log-box.live .gift { color: var(--amber); font-weight: 600; }
+.mat-tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:10px; }
+.mat-tab { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; border:1px solid var(--line); background:#fff; cursor:pointer; color: var(--muted); transition:.15s; }
+.mat-tab:hover { border-color: var(--blue); color: var(--blue-d); }
+.mat-tab.active { background: var(--blue); border-color: var(--blue); color:#fff; font-weight:600; }
+.status-line { display:flex; justify-content: space-between; align-items:center; margin-bottom: 6px; }
+.state-chip { font-weight:700; }
+.state-chip.idle { color: var(--muted); }
+.state-chip.armed { color: var(--amber); }
+.state-chip.drawing { color: var(--blue-d); }
+.big-msg { padding: 10px; border-radius: 8px; margin: 8px 0; font-size: 13px; background: var(--blue-bg); color: var(--blue-d); }
+.big-msg.armed { background: var(--amber-bg); color: var(--amber); }
+.big-msg.drawing { background: var(--blue-bg); color: var(--blue-d); }
+.progress-wrap { background:#eef0f5; border-radius: 8px; height: 12px; overflow:hidden; margin: 8px 0; }
+.progress-bar { height:100%; background: linear-gradient(90deg,#60a5fa,#3b82f6); width:0%; transition: width .4s; }
+.queue-item { display:flex; justify-content:space-between; align-items:center; padding: 6px 8px; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.queue-item:last-child { border-bottom: none; }
+.queue-empty { color: var(--muted); font-size: 12.5px; padding: 6px 8px; }
+table { width:100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align:left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.status-tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight:600; }
+.status-tag.queued { background: var(--blue-bg); color: var(--blue-d); }
+.status-tag.drawing { background: var(--amber-bg); color: var(--amber); }
+.status-tag.done { background: var(--green-bg); color: var(--green); }
+.status-tag.failed, .status-tag.aborted, .status-tag.rejected { background: var(--red-bg); color: var(--red); }
+.mat-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 460px; overflow-y:auto; }
+.mat-card { border:1px solid var(--line); border-radius: 10px; padding: 8px; text-align:center; cursor:pointer; transition:.15s; background:#fff; }
+.mat-card:hover { border-color: var(--blue); box-shadow: 0 2px 8px rgba(59,130,246,.15); }
+.mat-card img { width:100%; height: 66px; object-fit: contain; }
+.mat-card .nc-thumb { width:100%; height:66px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg,#eef2f7,#f7f9fc); border-radius:6px; font-weight:700; color:var(--blue-d); letter-spacing:1px; }
+.mat-card .nc-thumb span { font-size:9px; font-weight:400; color:var(--muted); margin-top:2px; letter-spacing:0; }
+.mat-card .name { font-size: 12px; font-weight: 600; margin-top: 4px; }
+.mat-card .cat { font-size: 10.5px; color: var(--muted); }
+.mat-actions { display:flex; gap:4px; margin-top:6px; justify-content:center; }
+.modal-mask { position:fixed; inset:0; background: rgba(20,22,30,.45); display:none; align-items:center; justify-content:center; z-index:100; }
+.modal-mask.show { display:flex; }
+.modal { background:#fff; border-radius:14px; width: min(720px, 92vw); max-height: 88vh; overflow:auto; padding: 20px; }
+.modal h3 { margin-bottom: 10px; }
+.modal .close { float:right; }
+.modal .preview-box { display:flex; gap:16px; }
+.modal .preview-box img { flex:0 0 300px; width:300px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+.modal pre { flex:1; background:#fafbfd; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px; overflow:auto; max-height:420px; white-space:pre-wrap; word-break:break-all; }
+details.settings { margin-top: 10px; }
+details.settings summary { cursor:pointer; font-size:13px; color: var(--blue-d); font-weight:600; padding: 4px 0; }
+.settings-body { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.muted { color: var(--muted); font-size: 12px; }
+.warn { color: var(--amber); font-size: 12px; }
+#douyinStatus { font-size: 12px; margin-top:6px; }
+@media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🖌️</span>
+  <h1>弹幕绘画机器人控制台</h1>
+  <div class="badges">
+    <span class="badge gray" id="badgeLive">直播间未连接</span>
+    <span class="badge gray" id="badgePort">串口未连接</span>
+    <span class="badge" id="badgeState">就绪</span>
+  </div>
+</header>
+
+<main>
+  <!-- 左列：直播间 + 弹幕流 + 模拟 + 设置 -->
+  <section style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <h2><span class="dot"></span> 直播间连接</h2>
+      <div class="row">
+        <input type="text" id="liveUrl" placeholder="直播间地址，如 live.douyin.com/123456 或房间号">
+      </div>
+      <div class="row">
+        <button class="primary" id="btnConnect" style="flex:1">连接直播间</button>
+        <button id="btnDisconnect" style="flex:1">断开</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button id="btnDouyinLogin" style="flex:1">🔑 登录抖音</button>
+        <span class="muted" id="douyinLoginStatus" style="flex:2;line-height:30px">未登录</span>
+      </div>
+      <div id="douyinStatus" class="muted"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnPorts" style="flex:1">探测串口</button>
+        <button id="btnAbort" class="danger" style="flex:1">终止绘制</button>
+        <button id="btnHome" class="small" style="flex:1">归位</button>
+      </div>
+      <div id="portResult" class="muted" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span> 直播弹幕流 <span class="muted" style="text-transform:none" id="liveCount"></span></h2>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-filter="all">全部</button>
+        <button class="tab-btn" data-filter="gift">🎁 礼物</button>
+        <button class="tab-btn" data-filter="chat">💬 弹幕</button>
+      </div>
+      <div class="log-box live" id="liveBox"></div>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="simText" value="画一只猫" style="flex:1">
+        <button class="primary small" id="btnSimGift">礼物</button>
+        <button class="small" id="btnSimChat">弹幕</button>
+      </div>
+      <div class="muted">🔌 输入框填礼物名点「礼物」/ 填弹幕内容点「弹幕」</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span> 系统日志 <span class="muted" style="text-transform:none" id="logCount"></span></h2>
+      <div class="log-box" id="logBox"></div>
+      <div class="muted" style="margin-top:6px">绘制任务、连接状态、错误与配置操作记录</div>
+    </div>
+
+    <div class="card">
+      <details class="settings">
+        <summary>⚙️ 触发规则</summary>
+        <div class="settings-body">
+          <div class="muted" style="font-size:12px;margin-bottom:6px">礼物 → 素材直画规则：观众刷指定礼物时直接绘制对应素材</div>
+          <div id="giftRulesBox"></div>
+          <div class="row" style="margin-top:6px">
+            <button id="btnAddRule" class="small" style="flex:1">＋ 新增规则</button>
+          </div>
+          <div class="row">
+            <label style="min-width:0;display:flex;gap:10px;align-items:center">
+              <input type="checkbox" id="cfgDirect"> 直连模式（弹幕直接触发，便于调试）
+            </label>
+          </div>
+          <div class="row">
+            <button id="btnSaveCfg" class="primary" style="flex:1">保存配置</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <details class="settings">
+        <summary>📐 画幅与绘图设置</summary>
+        <div class="settings-body">
+          <div class="row"><label>默认画幅</label>
+            <select id="cfgPaper">
+              <option value="A4">A4 (210×297mm)</option>
+              <option value="A3">A3 (297×420mm)</option>
+            </select>
+            <span class="muted">A4 / A3（画前会自动切换电机距离）</span></div>
+          <div class="row"><label>绘图对齐 X</label>
+            <input type="number" id="cfgOffX" step="5" style="width:90px"> <span class="muted">mm（正=右移）</span></div>
+          <div class="row"><label>绘图对齐 Y</label>
+            <input type="number" id="cfgOffY" step="5" style="width:90px"> <span class="muted">mm（正=上移）</span></div>
+          <div class="row"><label>归位 X</label>
+            <input type="number" id="cfgHomeX" step="5" style="width:90px"> <span class="muted">mm（画完抬笔回到的坐标）</span></div>
+          <div class="row"><label>归位 Y</label>
+            <input type="number" id="cfgHomeY" step="5" style="width:90px"> <span class="muted">mm（默认 0,0 = 机器中心）</span></div>
+          <div class="muted" style="font-size:12px;margin-bottom:4px">归位微调（每点移动 5mm，笔会立即移到新位置）：</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:8px">
+            <button id="btnHomeUL" class="small">↖ 左上</button>
+            <button id="btnHomeU" class="small">↑ 上</button>
+            <button id="btnHomeUR" class="small">右上 ↗</button>
+            <button id="btnHomeL" class="small">← 左</button>
+            <button id="btnHomeC" class="small">📌 归位</button>
+            <button id="btnHomeR" class="small">右 →</button>
+            <button id="btnHomeDL" class="small">↙ 左下</button>
+            <button id="btnHomeD" class="small">↓ 下</button>
+            <button id="btnHomeDR" class="small">右下 ↘</button>
+          </div>
+          <div class="row" style="gap:6px">
+            <button id="btnCalibrate" style="flex:1;padding:6px 0;background:#2e7d32;color:#fff">🎯 校准归位点（手动摆好笔后点）</button>
+          </div>
+          <div class="muted" style="font-size:11px;margin-bottom:8px">校准 = 告诉机器"笔现在在输入框里的 (归位X, 归位Y) 位置"。手动搬动笔架后必须先校准，否则坐标会乱。</div>
+          <div class="row"><label>比例 X</label>
+            <input type="number" id="cfgScaleX" step="0.01" min="0.1" max="3" style="width:90px"> <span class="muted">圆变椭圆时调（1=不变）</span></div>
+          <div class="row"><label>比例 Y</label>
+            <input type="number" id="cfgScaleY" step="0.01" min="0.1" max="3" style="width:90px"> <span class="muted">竖椭圆→调小，横椭圆→调大</span></div>
+          <div class="row"><label>绘图大小</label>
+            <input type="number" id="cfgDrawScale" step="0.05" min="0.1" max="1.5" style="width:90px"> <span class="muted">占纸面比例（0.5=半幅，防过大）</span></div>
+          <div class="row" style="gap:6px">
+            <button id="btnNudgeL" style="flex:1;padding:4px 0">◀ 左移5</button>
+            <button id="btnNudgeR" style="flex:1;padding:4px 0">右移5 ▶</button>
+            <button id="btnNudgeU" style="flex:1;padding:4px 0">▲ 上移5</button>
+            <button id="btnNudgeD" style="flex:1;padding:4px 0">▼ 下移5</button>
+          </div>
+          <div class="muted" style="font-size:12px">校准流程：先「画中心定位点」→ 量圆心到纸中心的距离 → 按差值填偏移（圆在纸中心下方 3cm 就把 Y 填 +30）→「画校准边框」复核</div>
+          <div class="row" style="gap:6px">
+            <button id="btnCenter" style="flex:1">📌 画中心定位点（1cm 圆）</button>
+            <button id="btnCalib" style="flex:1">🎯 画校准边框</button>
+          </div>
+          <div class="row">
+            <button id="btnSaveCfg2" class="primary" style="flex:1">保存配置</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 中列：状态 / 当前任务 / 队列 / 历史 -->
+  <section style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <h2><span class="dot"></span> 系统状态</h2>
+      <div class="status-line">
+        <span>当前状态</span>
+        <span class="state-chip" id="stateChip">就绪</span>
+      </div>
+      <div class="big-msg" id="stateMsg">等待礼物激活或弹幕指令…</div>
+      <div class="status-line">
+        <span class="muted">当前任务</span>
+        <span id="currentLabel" class="muted">无</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="status-line">
+        <span class="muted" id="progressText">0 / 0 行</span>
+        <span class="muted" id="queueText">队列 0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span> 任务队列
+        <span id="queueOps" hidden style="float:right;display:flex;gap:8px;align-items:center;text-transform:none;font-weight:normal">
+          <label style="font-size:12px;cursor:pointer"><input type="checkbox" id="queueAll" onchange="queueToggleAll(this.checked)"> 全选</label>
+          <button class="small" onclick="queueDeleteSelected()">🗑 删除选中</button>
+        </span>
+      </h2>
+      <div id="queueBox"><div class="queue-empty">队列为空</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span> 历史任务 <span class="muted" style="text-transform:none">（点击查看 GCode）</span></h2>
+      <table>
+        <thead><tr><th>时间</th><th>内容</th><th>画幅</th><th>来源</th><th>状态</th></tr></thead>
+        <tbody id="historyBody"><tr><td colspan="5" class="muted">暂无记录</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 右列：素材库 -->
+  <section>
+    <div class="card">
+      <h2><span class="dot"></span> 素材库 <span class="muted" style="text-transform:none" id="matCount"></span></h2>
+      <div class="mat-tabs" id="matTabs"></div>
+      <div class="mat-grid" id="matGrid"></div>
+      <div style="margin-top:10px">
+        <div class="muted" style="margin-bottom:6px">📤 导入素材（SVG / NC GCode 文件）：</div>
+        <input type="file" id="fileInput" accept=".svg,.nc,.gcode,.gc,.tap" style="font-size:12px;margin-bottom:6px">
+        <div class="row" style="gap:6px;margin-bottom:6px">
+          <input type="text" id="fileName" placeholder="文件名（留空用原文件名）" style="flex:1">
+          <input type="text" id="fileKw" placeholder="关键词（逗号分隔，弹幕点画用）" style="flex:1">
+          <input type="text" id="fileCat" placeholder="分类（默认：自定义）" style="flex:0 0 110px">
+        </div>
+        <button id="btnUpload" class="small" style="width:100%">导入为可绘制素材</button>
+        <div class="muted" style="margin-top:4px">💡 SVG 素材按当前绘图比例缩放绘制；NC 素材直接发送文件中的坐标，不缩放不偏移。</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 任务详情弹窗 -->
+<div class="modal-mask" id="jobModal">
+  <div class="modal">
+    <button class="close small" onclick="closeModal()">✕</button>
+    <h3 id="modalTitle">任务详情</h3>
+    <div class="preview-box">
+      <div>
+        <div class="muted" style="margin-bottom:4px">绘制预览</div>
+        <div id="modalPreview"></div>
+      </div>
+      <div>
+        <div class="muted" style="margin-bottom:4px">GCode（发给墙画机的内容）</div>
+        <pre id="modalGcode"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 终止绘制选择弹窗 -->
+<div class="modal-mask" id="abortModal">
+  <div class="modal" style="width:min(420px,92vw);text-align:center;padding:28px">
+    <h3>终止绘制</h3>
+    <p class="muted" style="margin:10px 0 20px">选择终止后的操作：</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <button class="primary" id="btnAbortStay" style="flex:1;padding:12px">继续（笔不动）</button>
+      <button class="danger" id="btnAbortHome" style="flex:1;padding:12px">终止并归位</button>
+    </div>
+    <button class="small" onclick="closeAbortModal()" style="margin-top:14px">取消</button>
+  </div>
+</div>
+
+<script>
+// ================== 工具 ==================
+const $ = id => document.getElementById(id);
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return r.json();
+}
+let liveFilter = 'all';
+function logLine(cls, text) {
+  // 分流：chat/gift → 直播弹幕流；其余（sys/ok/err）→ 系统日志
+  const isLive = cls === 'chat' || cls === 'gift';
+  const box = isLive ? $('liveBox') : $('logBox');
+  const div = document.createElement('div');
+  const t = new Date().toTimeString().slice(0, 8);
+  div.innerHTML = `<span class="t">${t}</span><span class="${cls}">${text}</span>`;
+  if (isLive) {
+    div.setAttribute('data-type', cls);
+    if (liveFilter !== 'all' && cls !== liveFilter) div.style.display = 'none';
+  }
+  box.appendChild(div);
+  while (box.children.length > 300) box.removeChild(box.firstChild);
+  box.scrollTop = box.scrollHeight;
+  // 计数徽标
+  const cnt = isLive ? $('liveCount') : $('logCount');
+  cnt.textContent = `${box.children.length} 条`;
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ================== 状态渲染 ==================
+let lastState = null;
+const STATE_TEXT = { idle: '就绪', armed: '已激活·等弹幕', drawing: '绘制中' };
+function fmtEta(s) {
+  s = Math.round(s || 0);
+  if (s <= 0) return '0秒';
+  if (s < 60) return s + '秒';
+  if (s < 3600) return Math.floor(s / 60) + '分' + (s % 60 ? s % 60 + '秒' : '');
+  return Math.floor(s / 3600) + '小时' + Math.floor((s % 3600) / 60) + '分';
+}
+function renderState(st) {
+  lastState = st;
+  const chip = $('stateChip');
+  chip.textContent = STATE_TEXT[st.state] || st.state;
+  chip.className = 'state-chip ' + (st.state || 'idle');
+  const msg = $('stateMsg');
+  msg.textContent = st.state_msg || '等待礼物激活或弹幕指令…';
+  msg.className = 'big-msg ' + (st.state === 'armed' ? 'armed' : st.state === 'drawing' ? 'drawing' : '');
+  $('badgeState').textContent = STATE_TEXT[st.state] || '就绪';
+  $('badgeState').className = 'badge ' + (st.state === 'drawing' ? 'amber' : st.state === 'armed' ? '' : 'gray');
+  // 当前任务
+  const cur = st.current;
+  if (cur) {
+    $('currentLabel').textContent = `${cur.material_name}（${cur.paper}）`;
+    const pct = cur.total_lines ? Math.round(cur.progress / cur.total_lines * 100) : 0;
+    $('progressBar').style.width = pct + '%';
+    const eta = cur.eta_seconds > 0 ? ` · 预计剩 ${fmtEta(cur.eta_seconds)}` : '';
+    $('progressText').textContent = `${cur.progress} / ${cur.total_lines} 行 · ${pct}%${eta}`;
+  } else {
+    $('currentLabel').textContent = '无';
+    $('progressBar').style.width = '0%';
+    $('progressText').textContent = '0 / 0 行';
+  }
+  $('queueText').textContent = `队列 ${st.queue.length}`;
+  $('badgePort').textContent = st.connected ? `串口 ${st.port}` : '串口未连接';
+  $('badgePort').className = 'badge ' + (st.connected ? 'green' : 'gray');
+  // 队列（内容未变化时跳过重建，避免整块 innerHTML 重绘破坏页面滚动锚定）
+  const qb = $('queueBox');
+  const qHtml = !st.queue.length ? '<div class="queue-empty">队列为空</div>'
+    : st.queue.map((j, i) =>
+    `<div class="queue-item">
+      <span style="display:flex;align-items:center;gap:6px;min-width:0">
+        <input type="checkbox" ${queueSel.has(j.id) ? 'checked' : ''} onchange="queueSelToggle('${j.id}', this.checked)" onclick="event.stopPropagation()">
+        <span>#${i+1} ${esc(j.material_name)}（${esc(j.paper)}）</span>
+      </span>
+      <span style="display:flex;align-items:center;gap:6px">
+        <span class="muted">${esc(j.user)}</span>
+        <button class="small" title="删除此任务" onclick="event.stopPropagation();queueDeleteOne('${j.id}')">🗑</button>
+      </span>
+    </div>`
+  ).join('');
+  if (qb.dataset.h !== qHtml) { qb.innerHTML = qHtml; qb.dataset.h = qHtml; }
+  // 队列删除功能：清理失效选择、同步全选框和操作区显隐
+  lastQueue = st.queue;
+  const validIds = new Set(st.queue.map(j => j.id));
+  queueSel = new Set([...queueSel].filter(id => validIds.has(id)));
+  $('queueOps').hidden = !st.queue.length;
+  $('queueAll').checked = st.queue.length > 0 && queueSel.size === st.queue.length;
+  // 历史
+  renderHistory(st.history || []);
+}
+
+function renderHistory(hist) {
+  const body = $('historyBody');
+  const hHtml = !hist.length ? '<tr><td colspan="5" class="muted">暂无记录</td></tr>'
+    : hist.slice().reverse().map(j => `
+    <tr style="cursor:pointer" onclick="openJob('${j.id}')" title="点击查看详情">
+      <td>${esc(j.finished_at || j.created_at)}</td>
+      <td>${esc(j.material_name)}</td>
+      <td>${esc(j.paper)}</td>
+      <td>${esc(j.user)}${j.gift ? ' 💝' : ''}</td>
+      <td><span class="status-tag ${j.status}">${ST_TEXT[j.status] || j.status}</span></td>
+    </tr>`).join('');
+  if (body.dataset.h !== hHtml) { body.innerHTML = hHtml; body.dataset.h = hHtml; }
+}
+const ST_TEXT = { queued: '排队', drawing: '绘制中', done: '完成', failed: '失败', aborted: '中止', rejected: '拒绝' };
+
+// ================== 任务队列删除 ==================
+let queueSel = new Set();   // 选中的排队任务 id
+let lastQueue = [];         // 最近一次的队列数据（全选用）
+function queueSelToggle(id, on) {
+  on ? queueSel.add(id) : queueSel.delete(id);
+  syncQueueAllBox();
+}
+function syncQueueAllBox() {
+  $('queueAll').checked = lastQueue.length > 0 && queueSel.size === lastQueue.length;
+}
+function queueToggleAll(on) {
+  queueSel = on ? new Set(lastQueue.map(j => j.id)) : new Set();
+  renderQueueOnly();
+}
+function renderQueueOnly() {
+  // 只重绘队列区域（复用 updateState 里的渲染逻辑，避免整页刷新）
+  const st = { queue: lastQueue };
+  const qb = $('queueBox');
+  qb.innerHTML = st.queue.map((j, i) =>
+    `<div class="queue-item">
+      <span style="display:flex;align-items:center;gap:6px;min-width:0">
+        <input type="checkbox" ${queueSel.has(j.id) ? 'checked' : ''} onchange="queueSelToggle('${j.id}', this.checked)" onclick="event.stopPropagation()">
+        <span>#${i+1} ${esc(j.material_name)}（${esc(j.paper)}）</span>
+      </span>
+      <span style="display:flex;align-items:center;gap:6px">
+        <span class="muted">${esc(j.user)}</span>
+        <button class="small" title="删除此任务" onclick="event.stopPropagation();queueDeleteOne('${j.id}')">🗑</button>
+      </span>
+    </div>`
+  ).join('') || '<div class="queue-empty">队列为空</div>';
+  qb.dataset.h = qb.innerHTML;
+  syncQueueAllBox();
+}
+async function queueDeleteOne(id) {
+  const j = lastQueue.find(x => x.id === id);
+  if (!confirm(`确定删除排队任务「${j ? j.material_name : id}」吗？`)) return;
+  try {
+    await api('/api/queue/delete', { method: 'POST', body: { ids: [id] } });
+    queueSel.delete(id);
+    refreshState();
+  } catch (e) { logLine('err', '删除排队任务失败'); }
+}
+async function queueDeleteSelected() {
+  if (!queueSel.size) { logLine('sys', '请先勾选要删除的任务'); return; }
+  if (!confirm(`确定删除选中的 ${queueSel.size} 个排队任务吗？`)) return;
+  try {
+    await api('/api/queue/delete', { method: 'POST', body: { ids: [...queueSel] } });
+    queueSel.clear();
+    refreshState();
+  } catch (e) { logLine('err', '删除排队任务失败'); }
+}
+
+// ================== 素材库 ==================
+let materials = [];
+let matCat = '全部';   // 当前选中的分类
+async function loadMaterials() {
+  const data = await api('/api/materials');
+  materials = data.materials || [];
+  $('matCount').textContent = `${materials.length} 个`;
+  renderMatTabs();
+  renderMatGrid();
+  renderGiftRules();
+}
+function renderMatTabs() {
+  const cats = ['全部', ...new Set(materials.map(m => m.category || '未分类'))];
+  if (matCat !== '全部' && !cats.includes(matCat)) matCat = '全部';
+  $('matTabs').innerHTML = cats.map(c =>
+    `<button class="mat-tab ${c === matCat ? 'active' : ''}" onclick="matTab('${esc(c)}')">${esc(c)}</button>`
+  ).join('');
+}
+function matTab(cat) {
+  matCat = cat;
+  renderMatTabs();
+  renderMatGrid();
+}
+function renderMatGrid() {
+  const list = matCat === '全部' ? materials : materials.filter(m => (m.category || '未分类') === matCat);
+  const grid = $('matGrid');
+  if (!list.length) {
+    grid.innerHTML = `<div class="queue-empty">该分类暂无素材</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(m => `
+    <div class="mat-card" onclick="matClick('${m.key}')">
+      ${m.format === 'nc'
+        ? `<div class="nc-thumb">NC<span>GCode</span></div>`
+        : `<img src="/materials/${esc(m.file)}" loading="lazy" alt="${esc(m.name)}">`}
+      <div class="name">${esc(m.name)}</div>
+      <div class="cat">${esc(m.category)}</div>
+      <div class="mat-actions">
+        <button class="small" onclick="event.stopPropagation();testDraw('${m.key}','A4')">画A4</button>
+        <button class="small" onclick="event.stopPropagation();testDraw('${m.key}','A3')">画A3</button>
+        <button class="small danger" onclick="event.stopPropagation();delMaterial('${m.key}')">删除</button>
+      </div>
+    </div>`).join('');
+}
+function matClick(key) {
+  const m = materials.find(x => x.key === key);
+  if (!m) return;
+  // 点击卡片直接用默认画幅绘制（符合"点素材就画"的直觉）
+  testDraw(key, $('cfgPaper').value || 'A4');
+}
+async function testDraw(key, paper) {
+  const m = materials.find(x => x.key === key);
+  const name = m ? m.name : key;
+  paper = paper || 'A4';
+  const r = await api('/api/test_draw', { method: 'POST', body: { material: key, paper } });
+  logLine(r.ok ? 'ok' : 'err', r.ok ? `🎨 开始画「${name}」（${paper}）` : ('失败：' + (r.error || '')));
+  if (r.ok) refreshState();
+}
+async function delMaterial(key) {
+  const m = materials.find(x => x.key === key);
+  const name = m ? m.name : key;
+  if (!confirm(`确定删除素材「${name}」？\n将同时删除文件与素材库记录，无法恢复！`)) return;
+  const r = await api(`/api/materials/${encodeURIComponent(key)}`, { method: 'DELETE' });
+  if (r.ok) {
+    logLine('ok', `🗑 素材「${name}」已删除`);
+    await loadMaterials();
+  } else {
+    logLine('err', '删除失败：' + (r.error || ''));
+    alert('删除失败：' + (r.error || ''));
+  }
+}
+
+// ================== 任务详情 ==================
+let jobCache = {};
+async function openJob(id) {
+  const st = lastState || await api('/api/state');
+  const j = [...(st.history || []), st.current].find(x => x && x.id === id);
+  if (!j) return;
+  $('modalTitle').textContent = `${j.material_name}（${j.paper}） - ${ST_TEXT[j.status] || j.status}`;
+  $('modalPreview').innerHTML = j.preview_svg || '<span class="muted">无预览</span>';
+  $('modalGcode').textContent = j.gcode_path ? `文件: ${j.gcode_path}\n\n(在控制台 /out/gcode/ 目录可查看完整内容)` : '无';
+  $('jobModal').classList.add('show');
+}
+function closeModal() { $('jobModal').classList.remove('show'); }
+$('jobModal').addEventListener('click', e => { if (e.target === $('jobModal')) closeModal(); });
+$('abortModal').addEventListener('click', e => { if (e.target === $('abortModal')) closeAbortModal(); });
+
+// ================== 直播间 ==================
+async function connectLive() {
+  const url = $('liveUrl').value.trim();
+  if (!url) { logLine('err', '请输入直播间地址'); return; }
+  const r = await api('/api/douyin/connect', { method: 'POST', body: { live_url: url } });
+  if (r.ok) {
+    $('badgeLive').textContent = `直播间 ${r.live_id}`;
+    $('badgeLive').className = 'badge green';
+    logLine('ok', `已连接直播间 ${r.live_id}，等待弹幕…`);
+  } else logLine('err', '连接失败：' + (r.error || ''));
+}
+async function disconnectLive() {
+  await api('/api/douyin/disconnect', { method: 'POST' });
+  $('badgeLive').textContent = '直播间未连接';
+  $('badgeLive').className = 'badge gray';
+  logLine('sys', '已断开直播间');
+}
+// 抖音登录
+let _loginPolling = null;
+async function douyinLogin() {
+  const r = await api('/api/douyin/login', { method: 'POST' });
+  if (r.ok) {
+    $('douyinLoginStatus').textContent = '等待登录...';
+    $('douyinLoginStatus').style.color = 'var(--amber)';
+    logLine('sys', '登录窗口已打开，请在弹出的窗口中登录抖音');
+    // 轮询 Cookie 状态
+    if (_loginPolling) clearInterval(_loginPolling);
+    _loginPolling = setInterval(async () => {
+      const s = await api('/api/douyin/cookie_status');
+      if (s.logged_in) {
+        clearInterval(_loginPolling); _loginPolling = null;
+        $('douyinLoginStatus').textContent = '✅ 已登录';
+        $('douyinLoginStatus').style.color = 'var(--green, green)';
+        logLine('ok', '抖音登录成功，现在可以接收礼物消息了');
+      } else if (!s.running) {
+        clearInterval(_loginPolling); _loginPolling = null;
+        $('douyinLoginStatus').textContent = '未登录';
+        $('douyinLoginStatus').style.color = '';
+      }
+    }, 2000);
+  }
+}
+async function probePorts() {
+  $('portResult').textContent = '探测中…';
+  const r = await api('/api/ports');
+  const parts = r.ports.map(p => `${p.port}${p.plotter ? ' ✅墙画机' : ''}`);
+  $('portResult').textContent = parts.length ? ('端口：' + parts.join(' | ')) : '未发现串口';
+  const found = r.ports.find(p => p.plotter);
+  if (found) logLine('ok', `墙画机在 ${found.port}，可直接开始绘制`);
+}
+// 等待系统状态退出 drawing（abort 后画图线程收尾归位需要几秒）
+async function waitIdle(timeout = 40000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    const st = await api('/api/state').catch(() => null);
+    if (st && st.state !== 'drawing') return true;
+    await new Promise(r => setTimeout(r, 500));
+  }
+  return false;
+}
+async function abortDraw() {
+  $('abortModal').classList.add('show');
+}
+function closeAbortModal() { $('abortModal').classList.remove('show'); }
+$('btnAbortStay').onclick = async () => {
+  closeAbortModal();
+  logLine('sys', '⏹ 正在终止绘制（固件急停中）…');
+  const r = await api('/api/abort', { method: 'POST', body: { action: 'stay' } });
+  await waitIdle();
+  logLine('sys', '已终止绘制，笔停留在当前位置');
+};
+$('btnAbortHome').onclick = async () => {
+  closeAbortModal();
+  logLine('sys', '⏹ 正在终止绘制并归位…');
+  const r = await api('/api/abort', { method: 'POST', body: { action: 'home' } });
+  await waitIdle();
+  logLine('sys', '已终止绘制并归位 ✅');
+};
+async function homePlotter() {
+  const btn = $('btnHome');
+  const oldText = btn.textContent;
+  btn.textContent = '归位中…';
+  btn.disabled = true;
+  try {
+    // 画图中点归位：后端会等画完再执行（串口锁排队），这里提示用户
+    if (lastState && lastState.state === 'drawing') {
+      logLine('sys', '🕓 正在画图，归位请求已排队，画完自动执行…');
+    }
+    const r = await api('/api/home', { method: 'POST' });
+    logLine(r.ok ? 'ok' : 'err', r.ok ? '🏠 已抬笔归位' : ('归位失败：' + (r.error || '未知错误')));
+  } catch (e) {
+    logLine('err', '归位请求失败：' + e);
+  } finally {
+    btn.textContent = oldText;
+    btn.disabled = false;
+  }
+}
+
+// 归位坐标微调：每点移动 5mm，笔立即移到新位置
+let _homeAdjustBusy = false;
+async function homeAdjust(dx, dy) {
+  if (_homeAdjustBusy) return;   // 防止快速连点导致并发串口操作
+  _homeAdjustBusy = true;
+  try {
+    const r = await api('/api/home_adjust', { method: 'POST', body: { dx, dy } });
+    if (r.ok) {
+      $('cfgHomeX').value = r.home_x_mm;
+      $('cfgHomeY').value = r.home_y_mm;
+      logLine('sys', `归位坐标 → X${r.home_x_mm} / Y${r.home_y_mm} mm（笔已移动）`);
+    } else {
+      logLine('err', '归位微调失败：' + (r.error || '未知错误'));
+    }
+  } catch (e) {
+    logLine('err', '归位微调请求失败：' + e);
+  } finally {
+    _homeAdjustBusy = false;
+  }
+}
+
+// ================== 校准归位点 ==================
+async function calibrateHome() {
+  const x = parseFloat($('cfgHomeX').value);
+  const y = parseFloat($('cfgHomeY').value);
+  if (isNaN(x) || isNaN(y)) { logLine('err', '请先填写归位 X / 归位 Y 坐标'); return; }
+  try {
+    const r = await api('/api/calibrate', { method: 'POST', body: { x, y } });
+    if (r.ok) {
+      $('cfgHomeX').value = r.home_x_mm;
+      $('cfgHomeY').value = r.home_y_mm;
+      logLine('ok', `🎯 校准成功：机器已认为笔架在 (${r.home_x_mm}, ${r.home_y_mm})，坐标系已重建`);
+    } else {
+      logLine('err', '校准失败：' + (r.error || '未知错误'));
+    }
+  } catch (e) {
+    logLine('err', '校准请求失败：' + e);
+  }
+}
+
+// ================== 礼物规则 ==================
+let giftRules = [];
+function renderGiftRules() {
+  const box = $('giftRulesBox');
+  if (!giftRules.length) {
+    box.innerHTML = '<div class="muted" style="font-size:12px;padding:4px 0">暂无规则，点击下方按钮添加</div>';
+    return;
+  }
+  const opts = materials.map(m => `<option value="${esc(m.key)}">${esc(m.name)}</option>`).join('');
+  box.innerHTML = giftRules.map((r, i) =>
+    `<div class="row" style="gap:4px;align-items:center">
+      <input type="text" class="gift-name" placeholder="礼物名称" value="${esc(r.gift||'')}" style="flex:1;min-width:70px">
+      <span class="muted">→</span>
+      <select class="gift-mat" style="flex:2;min-width:90px">
+        <option value="">--选择素材--</option>
+        ${opts}
+      </select>
+      <button class="small danger" onclick="delGiftRule(${i})" style="flex:0;padding:4px 8px">✕</button>
+    </div>`
+  ).join('');
+  box.querySelectorAll('.gift-mat').forEach((sel, i) => {
+    sel.value = giftRules[i].material_key || '';
+  });
+}
+function syncGiftRulesFromDOM() {
+  const box = $('giftRulesBox');
+  const rows = box.querySelectorAll('.row');
+  rows.forEach((row, i) => {
+    if (i < giftRules.length) {
+      const gift = row.querySelector('.gift-name')?.value?.trim() || '';
+      const sel = row.querySelector('.gift-mat');
+      const key = sel?.value || '';
+      const name = sel?.selectedOptions[0]?.textContent || '';
+      giftRules[i].gift = gift;
+      giftRules[i].material_key = key;
+      giftRules[i].material_name = name;
+    }
+  });
+}
+function addGiftRule() {
+  syncGiftRulesFromDOM();
+  giftRules.push({gift: '', material_key: '', material_name: ''});
+  renderGiftRules();
+}
+function delGiftRule(idx) {
+  syncGiftRulesFromDOM();
+  giftRules.splice(idx, 1);
+  renderGiftRules();
+}
+function collectGiftRules() {
+  const box = $('giftRulesBox');
+  const rows = box.querySelectorAll('.row');
+  const rules = [];
+  rows.forEach(row => {
+    const gift = row.querySelector('.gift-name')?.value?.trim() || '';
+    const sel = row.querySelector('.gift-mat');
+    const key = sel?.value || '';
+    const name = sel?.selectedOptions[0]?.textContent || '';
+    if (gift && key) rules.push({gift, material_key: key, material_name: name});
+  });
+  return rules;
+}
+
+// ================== 设置 ==================
+async function saveCfg() {
+  const data = {
+    gift_rules: collectGiftRules(),
+    default_paper: $('cfgPaper').value,
+    direct_draw_enabled: $('cfgDirect').checked,
+    draw_offset_x: parseFloat($('cfgOffX').value) || 0,
+    draw_offset_y: parseFloat($('cfgOffY').value) || 0,
+    home_x_mm: parseFloat($('cfgHomeX').value) || 0,
+    home_y_mm: parseFloat($('cfgHomeY').value) || 0,
+    scale_x: parseFloat($('cfgScaleX').value) || 1,
+    scale_y: parseFloat($('cfgScaleY').value) || 1,
+    draw_scale: parseFloat($('cfgDrawScale').value) || 0.5,
+  };
+  const r = await api('/api/config', { method: 'POST', body: { data } });
+  if (r.gift_rules !== undefined) {
+    const ruleStr = (r.gift_rules||[]).map(r => `${r.gift}→${r.material_name}`).join('，') || '无';
+    logLine('ok', `配置已保存：规则[${ruleStr}]，默认 ${r.default_paper}，偏移 X${r.draw_offset_x}/Y${r.draw_offset_y}mm，比例 X${r.scale_x}/Y${r.scale_y}，绘图大小 ${r.draw_scale}，归位 (${r.home_x_mm}, ${r.home_y_mm})`);
+  }
+}
+
+// ================== 绘图对齐微调 ==================
+async function nudge(dx, dy) {
+  const x = (parseFloat($('cfgOffX').value) || 0) + dx;
+  const y = (parseFloat($('cfgOffY').value) || 0) + dy;
+  $('cfgOffX').value = x; $('cfgOffY').value = y;
+  await api('/api/config', { method: 'POST', body: { data: { draw_offset_x: x, draw_offset_y: y } } });
+  logLine('sys', `绘图偏移已调整为 X${x} / Y${y} mm（下次绘制生效）`);
+}
+$('btnNudgeL').onclick = () => nudge(-5, 0);
+$('btnNudgeR').onclick = () => nudge(5, 0);
+$('btnNudgeU').onclick = () => nudge(0, 5);
+$('btnNudgeD').onclick = () => nudge(0, -5);
+$('btnCalib').onclick = async () => {
+  const r = await api('/api/calibration_draw', { method: 'POST', body: { paper: $('cfgPaper').value, mode: 'border' } });
+  if (r.ok) logLine('ok', '🎯 校准边框已入队：看画的矩形与纸边是否对齐、留白是否均匀，不对就用微调按钮补偿');
+  else logLine('err', '校准任务提交失败');
+};
+$('btnCenter').onclick = async () => {
+  const r = await api('/api/calibration_draw', { method: 'POST', body: { mode: 'center' } });
+  if (r.ok) logLine('ok', '📌 中心定位点已入队：拿尺子量圆心到纸中心的距离——圆偏左 2cm 就把 X 填 +20，偏下 3cm 就把 Y 填 +30，填完点「画校准边框」复核');
+  else logLine('err', '中心定位点任务提交失败');
+};
+
+// ================== 模拟 ==================
+$('btnSimGift').onclick = async () => {
+  const giftName = $('simText').value.trim() || '小心心';
+  await api('/api/simulate', { method: 'POST', body: { type: 'gift', user: '演示观众', gift: giftName, combo: 1 } });
+};
+$('btnSimChat').onclick = async () => {
+  await api('/api/simulate', { method: 'POST', body: { type: 'chat', user: '演示观众', content: $('simText').value } });
+};
+// 弹幕流标签切换
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    liveFilter = btn.dataset.filter;
+    $('liveBox').querySelectorAll('div[data-type]').forEach(d => {
+      d.style.display = (liveFilter === 'all' || d.getAttribute('data-type') === liveFilter) ? '' : 'none';
+    });
+  };
+});
+
+// ================== 素材导入 ==================
+$('btnUpload').onclick = async () => {
+  const f = $('fileInput').files[0];
+  if (!f) { logLine('err', '请先选择文件（图片或 NC 文件）'); return; }
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('name', $('fileName').value.trim());
+  fd.append('keywords', $('fileKw').value);
+  fd.append('category', $('fileCat').value.trim() || '自定义');
+  $('btnUpload').textContent = '导入中…';
+  try {
+    const r = await fetch('/api/upload_material', { method: 'POST', body: fd });
+    const data = await r.json();
+    if (data.ok) {
+      if (data.format === 'nc') logLine('ok', `NC 素材「${data.name}」导入成功（${data.lines} 行指令）`);
+      else if (data.format === 'svg') logLine('ok', `SVG 素材「${data.name}」导入成功（${data.lines} 条线条）`);
+      loadMaterials();
+    }
+    else logLine('err', '导入失败：' + (data.error || ''));
+  } catch (e) { logLine('err', '导入异常：' + e); }
+  $('btnUpload').textContent = '导入为可绘制素材';
+};
+
+// ================== WebSocket 事件流 ==================
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onmessage = ev => {
+    let e;
+    try { e = JSON.parse(ev.data); } catch { return; }
+    if (e.kind === 'state') { renderState(e); return; }
+    switch (e.kind) {
+      case 'douyin':
+        if (e.type === 'chat') logLine('chat', `💬 ${esc(e.user)}：${esc(e.content)}`);
+        else if (e.type === 'gift') logLine('gift', `🎁 ${esc(e.user)} 送出 ${esc(e.gift)} ×${e.combo}`);
+        else if (e.type === 'open') { logLine('ok', `✅ 已接入直播间 ${e.room_id}`); $('douyinStatus').textContent = `已连接房间 ${e.room_id}`; }
+        else if (e.type === 'close') logLine('err', '直播间连接断开，自动重连中…');
+        else if (e.type === 'error') logLine('err', '直播间错误：' + esc(e.msg));
+        break;
+      case 'gift_rule':
+        logLine('gift', `🎁 ${esc(e.user)} 送出 ${esc(e.gift)} → 直接绘制「${esc(e.material)}」`);
+        break;
+      case 'chat':
+        if (!e.blocked && e.matched) logLine('chat', `💬 ${esc(e.user)}：${esc(e.content)} ✅`);
+        else logLine('chat', `💬 ${esc(e.user)}：${esc(e.content)}`);
+        break;
+      case 'job':
+        if (e.type === 'queued') logLine('sys', `📥 任务入队：${e.job.material_name}（${e.job.paper}）`);
+        else if (e.type === 'start') logLine('sys', `▶️ 开始绘制：${e.job.material_name}（${e.job.paper}）`);
+        else if (e.type === 'progress' && e.job.progress % 50 === 0) { /* 高频进度不刷日志 */ }
+        else if (e.type === 'end') logLine(e.job.status === 'done' ? 'ok' : 'err',
+          `🏁 任务结束：${e.job.material_name} → ${ST_TEXT[e.job.status] || e.job.status}${e.job.error ? '（' + esc(e.job.error) + '）' : ''}`);
+        refreshState();
+        break;
+      case 'info': logLine('ok', esc(e.text)); break;
+      case 'error': logLine('err', esc(e.text)); break;
+      case 'rejected': logLine('err', '🚫 ' + esc(e.msg)); break;
+      default: logLine('sys', '事件：' + esc(e.kind));
+    }
+  };
+  ws.onclose = () => setTimeout(connectWS, 2000);
+  ws.onerror = () => ws.close();
+}
+async function refreshState() {
+  try { renderState(await api('/api/state')); } catch {}
+}
+
+// ================== 初始化 ==================
+async function init() {
+  // 加载配置到表单
+  try {
+    const cfg = await api('/api/config');
+    giftRules = cfg.gift_rules || [];
+    $('cfgPaper').value = cfg.default_paper;
+    $('cfgDirect').checked = !!cfg.direct_draw_enabled;
+    $('cfgOffX').value = cfg.draw_offset_x || 0;
+    $('cfgOffY').value = cfg.draw_offset_y || 0;
+    $('cfgHomeX').value = cfg.home_x_mm || 0;
+    $('cfgHomeY').value = cfg.home_y_mm || 0;
+    $('cfgScaleX').value = cfg.scale_x || 1;
+    $('cfgScaleY').value = cfg.scale_y || 1;
+    $('cfgDrawScale').value = cfg.draw_scale || 0.5;
+  } catch {}
+  $('btnConnect').onclick = connectLive;
+  $('btnDisconnect').onclick = disconnectLive;
+  $('btnDouyinLogin').onclick = douyinLogin;
+  $('btnPorts').onclick = probePorts;
+  $('btnAbort').onclick = abortDraw;
+  $('btnHome').onclick = homePlotter;
+  $('btnHomeC').onclick = homePlotter;
+  $('btnHomeUL').onclick = () => homeAdjust(-5, 5);
+  $('btnHomeU').onclick  = () => homeAdjust(0, 5);
+  $('btnHomeUR').onclick = () => homeAdjust(5, 5);
+  $('btnHomeL').onclick  = () => homeAdjust(-5, 0);
+  $('btnHomeR').onclick  = () => homeAdjust(5, 0);
+  $('btnHomeDL').onclick = () => homeAdjust(-5, -5);
+  $('btnHomeD').onclick  = () => homeAdjust(0, -5);
+  $('btnHomeDR').onclick = () => homeAdjust(5, -5);
+  $('btnCalibrate').onclick = () => calibrateHome();
+  $('btnSaveCfg').onclick = saveCfg;
+  $('btnSaveCfg2').onclick = saveCfg;
+  $('btnAddRule').onclick = addGiftRule;
+  loadMaterials();
+  connectWS();
+  setInterval(refreshState, 3000);
+  // 初始化检查抖音登录状态
+  api('/api/douyin/cookie_status').then(s => {
+    if (s.logged_in) {
+      $('douyinLoginStatus').textContent = '✅ 已登录';
+      $('douyinLoginStatus').style.color = 'green';
+    }
+  });
+  logLine('sys', '控制台已就绪。连接直播间或使用模拟按钮开始体验 🎨');
+}
+init();
+</script>
+</body>
+</html>

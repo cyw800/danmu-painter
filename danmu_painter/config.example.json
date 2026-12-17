@@ -1,0 +1,32 @@
+{
+  "live_url": "",
+  "douyin_cookie": "",
+  "trigger_gifts": [
+    "小心心",
+    "玫瑰",
+    "棒棒糖"
+  ],
+  "gift_enabled": true,
+  "direct_draw_enabled": false,
+  "command_window_seconds": 60,
+  "gift_rules": [
+    {
+      "gift": "大啤酒",
+      "material_key": "cat",
+      "material_name": "猫"
+    }
+  ],
+  "default_paper": "A4",
+  "draw_offset_x": 0,
+  "draw_offset_y": 0,
+  "scale_x": 1,
+  "scale_y": 1,
+  "draw_scale": 1.0,
+  "nc_scale": 0.7,
+  "home_x_mm": 0.0,
+  "home_y_mm": 0.0,
+  "port": "",
+  "baud": 115200,
+  "allow_ai_image": true,
+  "out_dir": "out"
+}
